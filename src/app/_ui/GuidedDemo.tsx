@@ -16,7 +16,7 @@ interface Step {
 
 export function GuidedDemo() {
   const app = useApp();
-  const { data, persona, switchTo, act, go, setDemoOpen, seenScenarios, setReader, setDsp, busy } = app;
+  const { data, persona, switchTo, act, go, setNotice, setDemoOpen, seenScenarios, setReader, setDsp, busy } = app;
   const [started, setStarted] = useState(data.proposals.length > 0);
   const [triedOverride, setTriedOverride] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -52,13 +52,16 @@ export function GuidedDemo() {
 
   async function start() {
     setMsg(null);
-    await act("Sample data reset. The demo starts from a clean DriveDesk workspace.", () => api("/v1/demo/reset", { method: "POST" }));
+    const done = "Sample data reset. The demo starts from a clean DriveDesk workspace.";
+    const r = await act(done, () => api("/v1/demo/reset", { method: "POST" }));
     await switchTo(OPS);
     setTriedOverride(false);
     setReader("eu-consented");
     setDsp("ttd");
     setStarted(true);
     go("review");
+    // go() clears the notice, so show the reset confirmation again on the new view.
+    if (r.ok) setNotice({ tone: "ok", text: done });
   }
 
   async function doStep(s: Step) {

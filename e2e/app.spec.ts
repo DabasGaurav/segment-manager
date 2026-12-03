@@ -29,6 +29,8 @@ test("overview explains the product and its three stages", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /usable by buyers, safely/ })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main" }).getByText("Import & review")).toBeVisible();
   await expect(page.getByText("Synthetic").first()).toBeVisible();
+  // "Acting as" offers only DriveDesk's two roles and the platform admin.
+  await expect(page.getByLabel("Acting as").locator("option")).toHaveText(["DriveDesk publisher ops", "DriveDesk reviewer", "Platform admin"]);
   await shot(page, "01-overview");
 });
 
